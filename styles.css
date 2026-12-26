@@ -222,13 +222,13 @@ button.icon-button {
 .white-key:first-child { margin-left: 0; }
 
 .white-key.in-scale {
-  background: linear-gradient(#d64b4b, #b42323);
+  background: linear-gradient(#dc8585, #cc6666);
   color: #fff;
   z-index: 1;
 }
 
 .white-key.tonic {
-  background: linear-gradient(#9d1c1c, #741414);
+  background: linear-gradient(#b84a4a, #9c3434);
 }
 
 .black-key {
@@ -246,12 +246,12 @@ button.icon-button {
 }
 
 .black-key.in-scale {
-  background: linear-gradient(#e15b4b, #9f1d1d);
+  background: linear-gradient(#c96a66, #a44545);
   z-index: 3;
 }
 
 .black-key.tonic {
-  background: linear-gradient(#8d1818, #5c1010);
+  background: linear-gradient(#98393a, #752728);
 }
 
 .key-label {
