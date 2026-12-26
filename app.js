@@ -6,6 +6,7 @@
   const SMOOTHING = 0.035;
   const MIN_SCORE = 0.4;
   const HOLD_MS = 1200;
+  const NOTE_SECONDS = 1.2;
 
   const listenButton = document.getElementById("listen");
   const statusEl = document.getElementById("status");
@@ -31,6 +32,8 @@
   let heardMs = 0;
   let starting = false;
   let paused = false;
+  let synth = null;
+  let noteUntil = 0;
 
   function setListeningUi(on) {
     listenButton.hidden = on;
@@ -58,6 +61,42 @@
     return letter === "C" ? letter + octave : letter;
   }
 
+  function playNote(midi) {
+    synth = synth || new AudioContext();
+    synth.resume();
+    const now = synth.currentTime;
+    const gain = synth.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.3, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + NOTE_SECONDS);
+    gain.connect(synth.destination);
+    const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    for (const [multiple, level] of [[1, 1], [2, 0.3], [3, 0.1]]) {
+      const oscillator = synth.createOscillator();
+      const partial = synth.createGain();
+      oscillator.frequency.value = frequency * multiple;
+      partial.gain.value = level;
+      oscillator.connect(partial).connect(gain);
+      oscillator.start(now);
+      oscillator.stop(now + NOTE_SECONDS);
+    }
+    // Keeps the tapped note out of key detection; the margin covers the analyser window.
+    noteUntil = performance.now() + NOTE_SECONDS * 1000 + 250;
+  }
+
+  function makePlayable(el, midi) {
+    el.dataset.midi = String(midi);
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    const name = ["C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A", "A sharp", "B"];
+    el.setAttribute("aria-label", name[midiToPc(midi)] + " " + (Math.floor(midi / 12) - 1));
+  }
+
+  function playFrom(event) {
+    const key = event.target.closest("[data-midi]");
+    if (key) playNote(Number(key.dataset.midi));
+  }
+
   function buildPiano() {
     for (let midi = FIRST_MIDI; midi <= LAST_MIDI; midi++) {
       const pc = midiToPc(midi);
@@ -66,6 +105,7 @@
       white.className = "white-key";
       white.dataset.pc = String(pc);
       white.dataset.natural = naturalLabel(midi);
+      makePlayable(white, midi);
       const label = document.createElement("span");
       label.className = "key-label";
       label.textContent = white.dataset.natural;
@@ -78,6 +118,7 @@
       const black = document.createElement("div");
       black.className = "black-key";
       black.dataset.pc = String(nextPc);
+      makePlayable(black, midi + 1);
       const blackLabel = document.createElement("span");
       blackLabel.className = "key-label";
       black.appendChild(blackLabel);
@@ -256,7 +297,7 @@
       analyser.getFloatTimeDomainData(timeData);
       const rms = rmsOf(timeData);
       levelEl.style.transform = "scaleX(" + Math.min(1, rms * 12).toFixed(3) + ")";
-      if (paused) return;
+      if (paused || now < noteUntil) return;
       if (rms < SILENCE_RMS) {
         if (!shown) statusEl.textContent = "Listening. Waiting for audio.";
         return;
@@ -371,6 +412,16 @@
 
   buildPiano();
   buildCircle();
+  pianoEl.addEventListener("pointerdown", (event) => {
+    if (event.button === 0) playFrom(event);
+  });
+  // iOS only unlocks audio when the finger lifts.
+  pianoEl.addEventListener("pointerup", () => synth && synth.resume());
+  pianoEl.addEventListener("keydown", (event) => {
+    if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
+    event.preventDefault();
+    playFrom(event);
+  });
   listenButton.addEventListener("click", start);
   stopButton.addEventListener("click", stop);
   pauseButton.addEventListener("click", () => {
