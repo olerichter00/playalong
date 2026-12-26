@@ -355,6 +355,6 @@ button.icon-button {
   .controls { grid-row: 2; margin: 6px 0; }
   .result { grid-row: 3; }
   .piano-frame { grid-row: 4; margin-top: 6px; align-self: start; }
-  .piano { height: clamp(90px, 100dvh - 250px, 130px); }
+  .piano { height: clamp(70px, 100dvh - 230px, 130px); }
   .circle { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: min(100dvh - 12px, 46vw); }
 }
