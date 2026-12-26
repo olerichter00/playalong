@@ -10,6 +10,7 @@
     <main>
       <header>
         <h1>Key Finder</h1>
+        <button id="learn-open" type="button" aria-haspopup="dialog">Learn</button>
       </header>
 
       <section class="controls">
@@ -84,7 +85,22 @@
         ></div>
       </div>
     </main>
+    <dialog id="learn" class="learn" aria-labelledby="learn-title">
+      <div class="learn-panel">
+        <div class="learn-head">
+          <h2 id="learn-title">The circle of fifths</h2>
+          <button id="learn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <nav id="learn-nav" class="learn-nav" aria-label="Chapters"></nav>
+        <div id="learn-body" class="learn-body"></div>
+        <div class="learn-foot">
+          <button id="learn-prev" type="button">Previous</button>
+          <button id="learn-next" type="button">Next</button>
+        </div>
+      </div>
+    </dialog>
     <script src="key.js"></script>
     <script src="app.js"></script>
+    <script src="learn.js"></script>
   </body>
 </html>

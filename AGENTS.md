@@ -6,10 +6,11 @@ dependencies, package.json or build step.
 
 ## Files
 
-- `index.html`: markup. Loads `key.js`, then `app.js`.
+- `index.html`: markup. Loads `key.js`, `app.js`, then `learn.js`.
 - `key.js`: pure key finding (chroma, Krumhansl–Schmuckler profiles, note spelling, Camelot codes).
   Works in the browser (`window.KeyFinder`) and in Node (`module.exports`).
 - `app.js`: UI, microphone loop, key locking, circle of fifths, piano and note synth.
+- `learn.js`: the Learn modal, ten chapters on the circle of fifths with illustrated pianos.
 - `styles.css`: all styles, including tablet and phone layouts.
 - `key.test.js`: tests for `key.js`.
 
