@@ -350,6 +350,7 @@
           { class: "segment " + ring.mode, role: "button", tabindex: "0", "aria-label": name + ", " + camelot, "aria-pressed": "false" },
           circleEl
         );
+        el.style.setProperty("--hue", step * 30);
         svg("path", { d: d }, el);
         const [x, y] = point(ring.labelAt, step * 30);
         // Name with the Camelot code stacked underneath, so they never collide.
