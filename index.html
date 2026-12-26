@@ -59,45 +59,33 @@
           </button>
         </div>
         <div class="meter" aria-hidden="true"><span id="level"></span></div>
-        <button
-          id="pick-toggle"
-          type="button"
-          class="secondary"
-          aria-expanded="false"
-          aria-controls="key-picker"
-        >
-          Choose a key
-        </button>
         <p id="status" role="status">Microphone is off.</p>
       </section>
 
-      <section id="key-picker" class="key-picker" hidden>
-        <div class="picker-row">
-          <span class="picker-label">Major</span>
-          <div id="pick-major" class="picker-keys"></div>
-        </div>
-        <div class="picker-row">
-          <span class="picker-label">Minor</span>
-          <div id="pick-minor" class="picker-keys"></div>
-        </div>
-      </section>
+      <div class="stage">
+        <section class="result" aria-live="polite">
+          <p class="eyebrow">Detected key</p>
+          <h2 id="key-name">—</h2>
+          <p id="scale-notes">Play on your keyboard to detect the key.</p>
+          <p id="confidence"></p>
+        </section>
 
-      <section class="result" aria-live="polite">
-        <p class="eyebrow">Detected key</p>
-        <h2 id="key-name">—</h2>
-        <p id="scale-notes">Play on your keyboard to detect the key.</p>
-        <p id="confidence"></p>
-      </section>
+        <svg
+          id="circle"
+          class="circle"
+          viewBox="-102 -102 204 204"
+          role="group"
+          aria-label="Circle of fifths. Tap a key to lock it, tap again to unlock."
+        ></svg>
+      </div>
 
-      <div class="keyboard-scroll">
-        <div class="piano-frame">
-          <div
-            id="piano"
-            class="piano"
-            role="img"
-            aria-label="Piano keyboard. No scale highlighted yet."
-          ></div>
-        </div>
+      <div class="piano-frame">
+        <div
+          id="piano"
+          class="piano"
+          role="img"
+          aria-label="Piano keyboard. No scale highlighted yet."
+        ></div>
       </div>
     </main>
     <script src="key.js"></script>

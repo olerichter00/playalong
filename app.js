@@ -18,9 +18,10 @@
   const transportEl = document.getElementById("transport");
   const pauseButton = document.getElementById("pause");
   const stopButton = document.getElementById("stop");
-  const pickToggle =document.getElementById("pick-toggle");
-  const pickerEl = document.getElementById("key-picker");
-  const pickerButtons = [];
+  const circleEl = document.getElementById("circle");
+  const segments = [];
+  let lockRing = null;
+  let locked = false;
   const keyEls = [];
   let audio = null;
   let chroma = new Float64Array(12);
@@ -43,7 +44,7 @@
     const label = value ? "Resume: detect the key again" : "Pause: keep listening but freeze the key";
     pauseButton.setAttribute("aria-label", label);
     pauseButton.title = label;
-    if (audio) statusEl.textContent = value ? "Paused. The key is frozen." : "Listening.";
+    if (audio && !locked) statusEl.textContent = value ? "Paused. The key is frozen." : "Listening.";
   }
 
   function midiToPc(midi) {
@@ -112,7 +113,7 @@
     if (!detection) {
       renderKeyName("");
       notesEl.textContent = "";
-      markPicked(null);
+      markCircle(null);
       confidenceEl.textContent = "";
       pianoEl.setAttribute("aria-label", "Piano keyboard. No scale highlighted yet.");
       for (const el of keyEls) {
@@ -123,7 +124,7 @@
       return;
     }
 
-    markPicked(detection);
+    markCircle(detection);
     const byPc = new Map(detection.notes.map((note) => [note.pc, note.label]));
     renderKeyName(detection.name, detection.tonic, detection.mode);
     notesEl.textContent = detection.notes.map((note) => note.label).join("  ·  ");
@@ -150,7 +151,7 @@
   }
 
   function consider(detection, now) {
-    if (detection.score < MIN_SCORE) return;
+    if (locked || detection.score < MIN_SCORE) return;
     if (!shown) {
       if (heardMs < 400) return;
       shown = detection;
@@ -196,7 +197,9 @@
     setPaused(false);
     setListeningUi(false);
     levelEl.style.transform = "scaleX(0)";
-    statusEl.textContent = shown ? "Stopped. The last key is still shown." : "Microphone is off.";
+    statusEl.textContent = locked
+      ? "Stopped. The key stays locked."
+      : shown ? "Stopped. The last key is still shown." : "Microphone is off.";
   }
 
   async function start() {
@@ -234,12 +237,14 @@
     chroma = new Float64Array(12);
     pending = null;
     heardMs = 0;
-    shown = null;
-    showKey(null);
+    if (!locked) {
+      shown = null;
+      showKey(null);
+    }
 
     audio = { context, stream, analyser, raf: 0 };
     setListeningUi(true);
-    statusEl.textContent = "Listening. Play along on your keyboard.";
+    statusEl.textContent = locked ? "Listening. The key is locked." : "Listening. Play along on your keyboard.";
 
     let last = 0;
     const loop = (now) => {
@@ -270,16 +275,31 @@
     starting = false;
   }
 
-  function markPicked(detection) {
-    for (const button of pickerButtons) {
-      const on = !!detection && Number(button.dataset.tonic) === detection.tonic && button.dataset.mode === detection.mode;
-      button.setAttribute("aria-pressed", on ? "true" : "false");
+  function markCircle(detection) {
+    lockRing.removeAttribute("d");
+    for (const segment of segments) {
+      const on = !!detection && segment.tonic === detection.tonic && segment.mode === detection.mode;
+      segment.el.classList.toggle("active", on);
+      segment.el.classList.toggle("locked", on && locked);
+      segment.el.setAttribute("aria-pressed", String(on && locked));
+      if (on && locked) lockRing.setAttribute("d", segment.d);
     }
   }
 
-  function pickKey(tonic, mode) {
-    if (audio) setPaused(true);
+  function toggleLock(tonic, mode) {
     pending = null;
+    if (locked && shown.tonic === tonic && shown.mode === mode) {
+      locked = false;
+      markCircle(shown);
+      confidenceEl.textContent = "";
+      statusEl.textContent = !audio
+        ? "Unlocked. Start listening to detect the key."
+        : paused ? "Paused. The key is frozen." : "Listening.";
+      // While detecting, let the next frame replace the key without the hold delay.
+      if (audio && !paused) shown = null;
+      return;
+    }
+    locked = true;
     shown = {
       tonic: tonic,
       mode: mode,
@@ -288,45 +308,71 @@
       name: KeyFinder.keyName(tonic, mode),
       notes: KeyFinder.spellScale(tonic, mode),
       runnerUp: null,
-      manual: true,
     };
     showKey(shown);
-    confidenceEl.textContent = "Chosen manually";
-    statusEl.textContent = audio
-      ? "Paused on the chosen key. Resume to detect again."
-      : "Showing the chosen key. Start listening to detect again.";
+    confidenceEl.textContent = "Locked. Tap the key again to unlock.";
+    statusEl.textContent = audio ? "Listening. The key is locked." : "The key is locked.";
   }
 
-  function buildPicker() {
-    for (const mode of ["major", "minor"]) {
-      const row = document.getElementById("pick-" + mode);
-      for (let tonic = 0; tonic < 12; tonic++) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "pick";
-        button.dataset.tonic = String(tonic);
-        button.dataset.mode = mode;
-        button.setAttribute("aria-pressed", "false");
-        button.textContent = KeyFinder.keyName(tonic, mode).split(" ")[0];
-        button.addEventListener("click", () => pickKey(tonic, mode));
-        row.appendChild(button);
-        pickerButtons.push(button);
+  function svg(tag, attributes, parent) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const name in attributes) el.setAttribute(name, attributes[name]);
+    parent.appendChild(el);
+    return el;
+  }
+
+  function point(radius, degrees) {
+    const angle = ((degrees - 90) * Math.PI) / 180;
+    return [(radius * Math.cos(angle)).toFixed(2), (radius * Math.sin(angle)).toFixed(2)];
+  }
+
+  function ringSegment(inner, outer, from, to) {
+    return (
+      "M" + point(outer, from) + "A" + outer + " " + outer + " 0 0 1 " + point(outer, to) +
+      "L" + point(inner, to) + "A" + inner + " " + inner + " 0 0 0 " + point(inner, from) + "Z"
+    );
+  }
+
+  // Outer ring: major keys clockwise in fifths. Inner ring: their relative minors.
+  function buildCircle() {
+    const rings = [
+      { mode: "major", inner: 66, outer: 99, offset: 0, labelAt: 82 },
+      { mode: "minor", inner: 33, outer: 66, offset: 9, labelAt: 50 },
+    ];
+    for (let step = 0; step < 12; step++) {
+      for (const ring of rings) {
+        const tonic = (step * 7 + ring.offset) % 12;
+        const name = KeyFinder.keyName(tonic, ring.mode);
+        const camelot = KeyFinder.camelot(tonic, ring.mode);
+        const d = ringSegment(ring.inner, ring.outer, step * 30 - 15, step * 30 + 15);
+        const el = svg(
+          "g",
+          { class: "segment " + ring.mode, role: "button", tabindex: "0", "aria-label": name + ", " + camelot, "aria-pressed": "false" },
+          circleEl
+        );
+        svg("path", { d: d }, el);
+        const [x, y] = point(ring.labelAt, step * 30);
+        // Name with the Camelot code stacked underneath, so they never collide.
+        svg("text", { x: x, y: y, dy: -3 }, el).textContent =
+          name.split(" ")[0] + (ring.mode === "minor" ? "m" : "");
+        svg("text", { x: x, y: y, dy: 6, class: "wheel-code" }, el).textContent = camelot;
+        el.addEventListener("click", () => toggleLock(tonic, ring.mode));
+        el.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          toggleLock(tonic, ring.mode);
+        });
+        segments.push({ el: el, d: d, tonic: tonic, mode: ring.mode });
       }
     }
-    pickToggle.addEventListener("click", () => {
-      const open = pickerEl.hidden;
-      pickerEl.hidden = !open;
-      pickToggle.setAttribute("aria-expanded", String(open));
-    });
+    lockRing = svg("path", { class: "lock-ring" }, circleEl);
   }
 
   buildPiano();
-  buildPicker();
+  buildCircle();
   listenButton.addEventListener("click", start);
   stopButton.addEventListener("click", stop);
   pauseButton.addEventListener("click", () => {
-    // Resuming after a manual pick lets detection take over again.
-    if (paused && shown && shown.manual) shown = null;
     setPaused(!paused);
   });
 
