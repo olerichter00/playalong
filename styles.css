@@ -312,3 +312,49 @@ button.icon-button {
   .result { grid-column: 1; grid-row: 3; align-self: start; margin-top: 24px; }
   .circle { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: min(420px, 100vh - 260px); }
 }
+
+/* Phones: compact everything so it fits one screen. */
+@media (max-width: 500px), (orientation: landscape) and (max-height: 500px) {
+  main { width: calc(100% - 24px); padding: 8px 0; }
+  h1 { margin: 0; font-size: 26px; }
+  button { padding: 10px 14px; }
+  .controls { flex-wrap: nowrap; gap: 10px; margin: 8px 0; }
+  .controls button { flex: none; }
+  .meter { width: 56px; flex: none; }
+  #status { min-width: 0; font-size: 13px; }
+  .result { min-height: 100px; }
+  .eyebrow { font-size: 10px; }
+  #key-name { font-size: 36px; }
+  #scale-notes { margin-top: 6px; font-size: 15px; }
+  #confidence { margin-top: 2px; font-size: 12px; }
+  .piano-frame { margin-top: 8px; padding: 8px 8px 10px; border-radius: 8px; }
+  .piano { height: 110px; }
+  .key-label { bottom: 4px; font-size: 9px; }
+  .black-key .key-label { bottom: 4px; font-size: 8px; }
+}
+
+@media (max-width: 500px) {
+  .stage { gap: 4px; }
+  .circle { width: min(320px, 100%, 100vh - 350px); min-width: 260px; }
+}
+
+/* Phone in landscape: text and piano on the left, wheel on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(4, auto);
+    column-gap: 16px;
+    align-content: center;
+    min-height: 100dvh;
+    padding: 6px 0;
+  }
+  .stage { display: contents; }
+  header, .controls, .result, .piano-frame { grid-column: 1; }
+  header { grid-row: 1; }
+  .controls { grid-row: 2; margin: 6px 0; }
+  .result { grid-row: 3; }
+  .piano-frame { grid-row: 4; margin-top: 6px; align-self: start; }
+  .piano { height: clamp(90px, 100dvh - 250px, 130px); }
+  .circle { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: min(100dvh - 12px, 46vw); }
+}
