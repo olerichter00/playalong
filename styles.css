@@ -106,9 +106,9 @@ button.icon-button {
 .segment.minor text { font-size: 8.5px; }
 .segment text.wheel-code { fill: var(--muted); font-size: 5.5px; font-weight: 400; opacity: 0.75; }
 .segment:focus-visible path { stroke: var(--ink); stroke-width: 2.5; }
-.segment.active path { fill: var(--scale); }
+.segment.active path { fill: #c86565; }
 .segment.active text { fill: #fff; }
-.segment.locked path { fill: var(--tonic); }
+.segment.locked path { fill: #a23c3c; }
 
 .lock-ring {
   fill: none;
