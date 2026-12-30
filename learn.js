@@ -1,4 +1,4 @@
-// "Learn" modal: ten chapters on the circle of fifths, illustrated with small pianos.
+// "Learn" modal: chapters on the circle of fifths and jazz chords, illustrated with small pianos.
 (function () {
   const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 
@@ -40,7 +40,6 @@
       text: [
         "A fifth reaches from the first note of a scale to the fifth note. From C, count C, D, E, F, G. The fifth is G.",
         "On the piano that is always seven half steps, wherever you start.",
-        "Quintenzirkel is German for circle of fifths: each step clockwise goes up one fifth.",
       ],
       pianos: [
         notes("C up a fifth to G", [[0, "C"], [7, "G"]]),
@@ -106,18 +105,117 @@
       ],
     },
     {
-      title: "Using it in Key Finder",
-      text: [
-        "The small codes on the circle are Camelot numbers, used by DJs. B means major, A means minor.",
-        "Keys that mix smoothly share the number (8B and 8A) or are one step apart (8B, 7B, 9B).",
-        "At the bottom of the circle the names overlap: F♯ major and G♭ major are the same piano keys.",
-        "Now try it: tap a key on the circle to lock it, then play its notes on the piano.",
-      ],
-      pianos: [scale(6, "major", "F♯ major, also known as G♭ major")],
+      title: "Jazz chords",
+      render: renderJazzChords,
     },
   ];
 
-  const dialog = document.getElementById("learn");
+  const ROOTS = [["C", 0], ["D♭", 1], ["D", 2], ["E♭", 3], ["E", 4], ["F", 5], ["F♯", 6], ["G", 7], ["A♭", 8], ["A", 9], ["B♭", 10], ["B", 11]];
+  const LETTER_PCS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+  const ACCIDENTALS = { "-2": "𝄫", "-1": "♭", 0: "", 1: "♯", 2: "𝄪" };
+  const JAZZ_CHORDS = [
+    {
+      symbol: "maj7",
+      name: "Major seventh",
+      intervals: [0, 4, 7, 11],
+      formula: "1 – 3 – 5 – 7: a major triad plus the major seventh, one half step below the root.",
+      text: [
+        "Warm, dreamy and settled. The seventh sits a half step under the root, which gives the chord its soft, sweet edge.",
+        "It is the jazz version of the home chord (I) in a major key, and of the IV chord. In C major: Cmaj7 and Fmaj7.",
+      ],
+    },
+    {
+      symbol: "m7",
+      name: "Minor seventh",
+      intervals: [0, 3, 7, 10],
+      formula: "1 – ♭3 – 5 – ♭7: a minor triad plus the minor seventh, a whole step below the root.",
+      text: [
+        "Mellow and smooth. It is the most common chord in jazz, and sits on the second (ii), third (iii) and sixth (vi) notes of a major scale.",
+        "In C major: Dm7, Em7 and Am7. The ii chord is the one that usually leads into the V7.",
+      ],
+    },
+    {
+      symbol: "7",
+      name: "Dominant seventh",
+      intervals: [0, 4, 7, 10],
+      formula: "1 – 3 – 5 – ♭7: a major triad plus the minor seventh.",
+      text: [
+        "Tense and bluesy. The third and the seventh pull against each other, and the chord wants to resolve.",
+        "It is the V chord. In C major that is G7, which resolves to Cmaj7. The classic jazz move is ii – V – I: Dm7, G7, Cmaj7.",
+      ],
+    },
+  ];
+  let jazzRoot = 0;
+  let jazzChord = 0;
+
+  // Spells each chord tone on its own letter (root, third, fifth, seventh).
+  function spellChord(root, intervals) {
+    const rootName = ROOTS.find((r) => r[1] === root)[0];
+    const start = LETTERS.indexOf(rootName[0]);
+    return intervals.map((interval, i) => {
+      const letter = LETTERS[(start + i * 2) % 7];
+      const offset = (((root + interval - LETTER_PCS[letter]) % 12) + 18) % 12 - 6;
+      return letter + ACCIDENTALS[offset];
+    });
+  }
+
+  function buttonRow(label, items, selected, onPick, parent) {
+    const row = el("div", "choice-row", "", parent);
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", label);
+    items.forEach((item, i) => {
+      const button = el("button", "", item, row);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(i === selected));
+      button.addEventListener("click", () => onPick(i));
+    });
+    return row;
+  }
+
+  function renderJazzChords(parent) {
+    const intro = el("p", "", "Three seventh chords cover most of jazz. Pick a root and a chord type, then press Play.", parent);
+    intro.className = "jazz-intro";
+    const detail = el("div", "jazz-detail");
+    const rows = el("div", "choice-rows", "", parent);
+    buttonRow("Root note", ROOTS.map((r) => r[0]), jazzRoot, (i) => {
+      jazzRoot = i;
+      refresh();
+    }, rows);
+    buttonRow("Chord type", JAZZ_CHORDS.map((c) => c.symbol), jazzChord, (i) => {
+      jazzChord = i;
+      refresh();
+    }, rows);
+    parent.appendChild(detail);
+
+    function refresh() {
+      const root = ROOTS[jazzRoot];
+      const chord = JAZZ_CHORDS[jazzChord];
+      const names = spellChord(root[1], chord.intervals);
+      const title = root[0] + chord.symbol;
+      [...rows.children[0].children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === jazzRoot)));
+      [...rows.children[1].children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === jazzChord)));
+      detail.replaceChildren();
+      const heading = el("div", "jazz-title", "", detail);
+      el("h4", "", title + " · " + chord.name, heading);
+      const play = el("button", "play-chord", "▶", heading);
+      play.type = "button";
+      play.setAttribute("aria-label", "Play " + title);
+      play.title = "Play " + title;
+      el("p", "jazz-notes", names.join("  ·  "), detail);
+      el("p", "", chord.formula, detail);
+      for (const paragraph of chord.text) el("p", "", paragraph, detail);
+      const marks = chord.intervals.map((interval, i) => [root[1] + interval, names[i]]);
+      detail.appendChild(miniPiano({ caption: title, marks: marks }));
+      play.addEventListener("click", () => {
+        // The mini piano starts at C3, MIDI 48.
+        if (window.playMidiNote) marks.forEach((mark) => window.playMidiNote(48 + mark[0]));
+      });
+    }
+    refresh();
+  }
+
+  const dialog =document.getElementById("learn");
   const navEl = document.getElementById("learn-nav");
   const bodyEl = document.getElementById("learn-body");
   const prevButton = document.getElementById("learn-prev");
@@ -165,8 +263,12 @@
     const chapter = CHAPTERS[index];
     bodyEl.replaceChildren();
     el("h3", "", index + 1 + ". " + chapter.title, bodyEl);
-    for (const paragraph of chapter.text) el("p", "", paragraph, bodyEl);
-    for (const spec of chapter.pianos) bodyEl.appendChild(miniPiano(spec));
+    if (chapter.render) {
+      chapter.render(bodyEl);
+    } else {
+      for (const paragraph of chapter.text) el("p", "", paragraph, bodyEl);
+      for (const spec of chapter.pianos) bodyEl.appendChild(miniPiano(spec));
+    }
     bodyEl.scrollTop = 0;
     [...navEl.children].forEach((button, i) => {
       if (i === index) button.setAttribute("aria-current", "step");

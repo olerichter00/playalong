@@ -84,6 +84,9 @@
     noteUntil = performance.now() + NOTE_SECONDS * 1000 + 250;
   }
 
+  // Lets the Learn modal play notes through the same synth.
+  window.playMidiNote = playNote;
+
   function makePlayable(el, midi) {
     el.dataset.midi = String(midi);
     el.setAttribute("role", "button");

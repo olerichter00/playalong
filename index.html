@@ -10,7 +10,18 @@
     <main>
       <header>
         <h1>Key Finder</h1>
-        <button id="learn-open" type="button" aria-haspopup="dialog">Learn</button>
+        <button
+          id="learn-open"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="Learn the circle of fifths"
+          title="Learn the circle of fifths"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 11v6M12 7.4v.1" />
+          </svg>
+        </button>
       </header>
 
       <section class="controls">
@@ -85,10 +96,9 @@
         ></div>
       </div>
     </main>
-    <dialog id="learn" class="learn" aria-labelledby="learn-title">
+    <dialog id="learn" class="learn" aria-label="Learn">
       <div class="learn-panel">
         <div class="learn-head">
-          <h2 id="learn-title">The circle of fifths</h2>
           <button id="learn-close" type="button" aria-label="Close">✕</button>
         </div>
         <nav id="learn-nav" class="learn-nav" aria-label="Chapters"></nav>

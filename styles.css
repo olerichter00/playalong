@@ -376,9 +376,10 @@ button.icon-button {
 }
 
 /* Learn button and modal */
-header { display: flex; align-items: center; gap: 12px; }
+header { display: flex; align-items: flex-start; gap: 4px; }
 header h1 { margin-bottom: 0; }
-#learn-open { padding: 5px 10px; font-size: 13px; }
+#learn-open { display: grid; padding: 4px; border-radius: 50%; background: none; color: var(--muted); }
+#learn-open:hover { background: var(--line); }
 
 .learn {
   width: min(960px, calc(100% - 24px));
@@ -394,8 +395,7 @@ header h1 { margin-bottom: 0; }
 .learn::backdrop { background: rgba(20, 18, 15, 0.6); }
 .learn-panel { display: flex; flex-direction: column; height: 100%; }
 .learn-head, .learn-nav, .learn-foot { display: flex; align-items: center; gap: 6px; padding: 8px 16px; }
-.learn-head { justify-content: space-between; }
-.learn-head h2 { margin: 0; font-size: 22px; }
+.learn-head { justify-content: flex-end; }
 .learn button { padding: 7px 12px; font-size: 14px; }
 .learn-nav { border-bottom: 1px solid var(--line); }
 .learn-nav button { flex: 1; min-width: 0; padding: 6px 0; background: var(--line); color: var(--ink); }
@@ -410,3 +410,12 @@ header h1 { margin-bottom: 0; }
 .learn-body .piano.mini { height: 120px; pointer-events: none; }
 .learn-foot { justify-content: space-between; border-top: 1px solid var(--line); }
 .learn button:disabled { opacity: 0.35; cursor: default; }
+.learn-body .choice-rows { display: grid; gap: 8px; margin: 12px 0; }
+.learn-body .choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.learn-body .choice-row button { flex: 1 0 auto; min-width: 40px; background: var(--line); color: var(--ink); }
+.learn-body .choice-row button:hover { background: #cfc6b4; }
+.learn-body .choice-row button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.learn-body .jazz-title { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; }
+.learn-body .jazz-title h4 { margin: 0; font-size: 22px; }
+.learn-body .jazz-notes { margin: 0 0 8px; font: 650 18px system-ui, sans-serif; }
+.learn-body .play-chord { padding: 6px 12px; font-size: 16px; line-height: 1; }
